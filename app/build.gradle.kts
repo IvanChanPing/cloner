@@ -14,8 +14,9 @@ android {
 
     defaultConfig {
         applicationId = "com.ivanchanping.cloner"
-        // minSdk 23 = the same floor App Cloner 4.0.18 declares (REA ev_28769675…). Design choice, revisit when features land.
-        minSdk = 23
+        // minSdk 24 (App Cloner 4.0.18 declares 23, REA ev_28769675…): material3 1.5.0 in Compose BOM 2026.11.01 declares minSdk 24
+        // (manifest merger, CI run 48629110410) and AndroidX's default for new releases is 24. Drops Android 6.0 only. Design choice.
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
