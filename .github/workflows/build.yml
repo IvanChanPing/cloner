@@ -1,0 +1,56 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: release notes diff CHANGELOG.md against the previous release's commit
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Restore the fixed signing keystore (same key every build)
+        env:
+          KS: ${{ secrets.CLONER_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KS" || { echo "missing secret CLONER_DEBUG_KEYSTORE_BASE64"; exit 1; }
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/cloner.keystore"
+          echo "CLONER_DEBUG_KEYSTORE_FILE=$RUNNER_TEMP/cloner.keystore" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Check signer
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -la app/build/outputs/apk/debug/
+          "$BT/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
+          cp app/build/outputs/apk/debug/app-debug.apk cloner-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloner-debug
+          path: cloner-debug.apk
+      - name: Publish a new release for this build (never replaces older ones)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # release notes = ONLY the CHANGELOG.md lines added since the previous release (user 2026-12-09: not every change
+          # since the app was made). Previous release tag is build-<run>-<sha7>; diff CHANGELOG.md from that commit.
+          PREV=$(gh release list -L 1 --json tagName -q '.[0].tagName' || true)
+          PREV_SHA=${PREV##*-}
+          : > notes.md
+          if [ -n "$PREV_SHA" ] && git cat-file -e "${PREV_SHA}^{commit}" 2>/dev/null; then
+            { echo "Changes since ${PREV}:"; echo; git diff "$PREV_SHA" HEAD -- CHANGELOG.md | grep -E '^\+- ' | sed 's/^+//'; } > notes.md
+            grep -q '^- ' notes.md || printf 'No app changes since %s (build or tooling only).\n' "$PREV" > notes.md
+          else
+            awk '/^## /{n++} n==1' CHANGELOG.md > notes.md   # first release: newest version section
+          fi
+          printf '\nDebug build %s (build %s).\n' "${GITHUB_SHA::7}" "$GITHUB_RUN_NUMBER" >> notes.md
+          gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" cloner-debug.apk \
+            --title "Cloner build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" --notes-file notes.md --latest

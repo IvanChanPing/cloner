@@ -1,0 +1,51 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "com.ivanchanping.cloner"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.ivanchanping.cloner"
+        // minSdk 23 = the same floor App Cloner 4.0.18 declares (REA ev_28769675…). Design choice, revisit when features land.
+        minSdk = 23
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    // One fixed signing key for every build (local + CI) so each APK installs over the last.
+    // CI decodes secret CLONER_DEBUG_KEYSTORE_BASE64 and exports CLONER_DEBUG_KEYSTORE_FILE
+    // (key lives on the box at /root/.config/keystores/cloner.keystore; SHA-256 in that folder's cloner.keystore.env).
+    signingConfigs {
+        getByName("debug") {
+            System.getenv("CLONER_DEBUG_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let {
+                storeFile = file(it); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android"
+            }
+        }
+    }
+
+    buildTypes { release { isMinifyEnabled = false } }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    tasks.withType<KotlinCompile>().configureEach { compilerOptions.jvmTarget.set(JvmTarget.JVM_17) }
+
+    buildFeatures { compose = true }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.foundation)
+    implementation(libs.androidx.material3)
+}
