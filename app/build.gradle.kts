@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "com.ivanchanping.cloner"
-    compileSdk = 36
+    // compileSdk 37.2: the Compose BOM 2026.11.01 libraries (androidx.core 1.19.0, Compose 1.13.0) declare minCompileSdk 37
+    // (CI run 48628179676 checkDebugAarMetadata). Compile-only; runtime behaviour still follows targetSdk 36. Same as safari26.
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.ivanchanping.cloner"

@@ -16,6 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Install SDK platform 37.2 (compileSdk 37.2)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
       - name: Restore the fixed signing keystore (same key every build)
         env:
           KS: ${{ secrets.CLONER_DEBUG_KEYSTORE_BASE64 }}
