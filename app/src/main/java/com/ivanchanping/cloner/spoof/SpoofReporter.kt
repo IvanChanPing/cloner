@@ -43,6 +43,9 @@ object SpoofReporter {
                     append("SPOOF_ACTIVE=").append(active).append('\n')
                     append("deviceOriginal=").append(DeviceProfileSpoof.originalProfile).append('\n')
                     append("deviceSpoofed=").append(DeviceProfileSpoof.spoofedProfile).append('\n')
+                    append("osRelease=").append(Build.VERSION.RELEASE).append('\n')
+                    append("roProductModel=").append(SystemPropertiesOverride.read("ro.product.model")).append('\n')
+                    append("spHookInstalled=").append(SystemPropertiesOverride.installed).append('\n')
                 }
                 val code = post(context, body)
                 AndroidIdSpoof.uploadStatus = "sent HTTP $code"
@@ -56,10 +59,18 @@ object SpoofReporter {
 
     private fun post(context: Context, body: String): Int {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val net = cm?.allNetworks?.firstOrNull { n ->
-            val c = cm.getNetworkCapabilities(n)
-            c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        // The validated-network bind is only a defense against a non-internet iface (Wi-Fi-Direct) stealing the
+        // route — this app has none. getAllNetworks() needs ACCESS_NETWORK_STATE and is deprecated; if it throws
+        // or finds nothing we fall through to a plain default-network POST (needs only INTERNET), so a
+        // ConnectivityManager failure can NEVER defeat the upload. (SecurityException here is what blocked 0.7.)
+        val net = try {
+            cm?.allNetworks?.firstOrNull { n ->
+                val c = cm.getNetworkCapabilities(n)
+                c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }
+        } catch (t: Throwable) {
+            Log.w(AndroidIdSpoof.TAG, "network bind unavailable, using default route", t); null
         }
         val url = URL(ENDPOINT)
         val conn = (net?.openConnection(url) ?: url.openConnection()) as HttpURLConnection

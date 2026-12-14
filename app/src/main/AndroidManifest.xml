@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- INTERNET: SpoofReporter auto-uploads the Change-Android-ID result to the box collector so it's read without couriering logs. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ACCESS_NETWORK_STATE: SpoofReporter binds the upload to a VALIDATED INTERNET network via
+         ConnectivityManager.getAllNetworks(), which carries @RequiresPermission(ACCESS_NETWORK_STATE).
+         Without it that bind threw SecurityException on-device and the report never uploaded. Normal
+         permission, auto-granted at install, no runtime prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
         android:name=".ClonerApp"
         android:label="@string/app_name"

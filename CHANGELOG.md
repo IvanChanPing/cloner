@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8 — 2026-12-14
+- Fixed the result auto-upload, which failed on-device with "SecurityException … Neither user nor current process has android.permission.ACCESS_NETWORK_STATE" (visible on the 0.7 screen). The uploader binds to a validated network via ConnectivityManager.getAllNetworks(), which requires that permission — now declared in the manifest — and the bind is wrapped so any failure falls back to a plain send, so the report can never be blocked by it. The upload now also carries the spoofed OS version, the live ro.product.model read, and whether the system-properties hook is installed, so one successful upload captures the full on-screen result. (On-device verification pending the next install.)
+
 ## 0.7 — 2026-12-14
 - Device profile spoof now also fakes the Android OS version (`Build.VERSION.RELEASE` + `ro.build.version.release`) to match the spoofed device — so an app profiling the device also sees a consistent OS version. The screen shows the spoofed "Android version".
 
