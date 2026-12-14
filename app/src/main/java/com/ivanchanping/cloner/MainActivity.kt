@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
                         Text("Device was: ${DeviceProfileSpoof.originalProfile}")
                         // sysPropText — reflective read of ro.product.model, proving the SystemProperties.get hook works
                         Text("ro.product.model: ${SystemPropertiesOverride.read("ro.product.model")} (SP hook=${SystemPropertiesOverride.installed})")
+                        // osVersionText — spoofed Android version (Build.VERSION.RELEASE)
+                        Text("Android version: ${Build.VERSION.RELEASE}")
                         // reReadButton — re-reads Settings.Secure android_id live and updates "Current read"
                         Button(onClick = {
                             current = Settings.Secure.getString(

@@ -23,13 +23,13 @@ object DeviceProfileSpoof {
     /** A few real device profiles (manufacturer, brand, model, device, product) — picked by seed. */
     private data class Profile(
         val manufacturer: String, val brand: String, val model: String,
-        val device: String, val product: String
+        val device: String, val product: String, val osRelease: String
     )
 
     private val PROFILES = listOf(
-        Profile("samsung", "samsung", "SM-S918B", "dm3q", "dm3qxeea"),     // Galaxy S23 Ultra
-        Profile("Google", "google", "Pixel 8 Pro", "husky", "husky"),      // Pixel 8 Pro
-        Profile("OnePlus", "OnePlus", "CPH2581", "OP594DL1", "OP594DL1")    // OnePlus 12
+        Profile("samsung", "samsung", "SM-S918B", "dm3q", "dm3qxeea", "14"),   // Galaxy S23 Ultra
+        Profile("Google", "google", "Pixel 8 Pro", "husky", "husky", "15"),    // Pixel 8 Pro
+        Profile("OnePlus", "OnePlus", "CPH2581", "OP594DL1", "OP594DL1", "14") // OnePlus 12
     )
 
     @Volatile var originalProfile: String = ""
@@ -44,6 +44,9 @@ object DeviceProfileSpoof {
         setField("DEVICE", p.device)
         setField("PRODUCT", p.product)
         spoofedProfile = "${p.manufacturer} ${p.model}"
+        // OS-version spoof: android.os.Build.VERSION.RELEASE (String, settable like Build.MODEL) + ro.build.version.release.
+        setVersionField("RELEASE", p.osRelease)
+        SystemPropertiesOverride.put("ro.build.version.release", p.osRelease)
         // ro.product.* side (apps that read device identity via getprop) — via SystemPropertiesOverride (Pine on
         // android.os.SystemProperties.get). Shares the proven Pine mechanism. install() no-ops if Pine isn't up.
         SystemPropertiesOverride.put("ro.product.model", p.model)
@@ -62,6 +65,16 @@ object DeviceProfileSpoof {
             f.set(null, value)
         } catch (t: Throwable) {
             Log.w(TAG, "set Build.$name failed", t)
+        }
+    }
+
+    private fun setVersionField(name: String, value: String) {
+        try {
+            val f = Build.VERSION::class.java.getDeclaredField(name)
+            f.isAccessible = true
+            f.set(null, value)
+        } catch (t: Throwable) {
+            Log.w(TAG, "set Build.VERSION.$name failed", t)
         }
     }
 }

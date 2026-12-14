@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7 — 2026-12-14
+- Device profile spoof now also fakes the Android OS version (`Build.VERSION.RELEASE` + `ro.build.version.release`) to match the spoofed device — so an app profiling the device also sees a consistent OS version. The screen shows the spoofed "Android version".
+
 ## 0.6 — 2026-12-14
 - Device profile spoof now also covers the system-properties path: a reusable component (SystemPropertiesOverride) hooks `android.os.SystemProperties.get` so apps reading device identity via getprop (`ro.product.*`) also see the fake device. The screen shows a live `ro.product.model` read to confirm it. This component is shared infrastructure the other identity features (serial props, OAID, build props) will reuse.
 
