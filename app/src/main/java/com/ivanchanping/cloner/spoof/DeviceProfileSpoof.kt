@@ -44,6 +44,14 @@ object DeviceProfileSpoof {
         setField("DEVICE", p.device)
         setField("PRODUCT", p.product)
         spoofedProfile = "${p.manufacturer} ${p.model}"
+        // ro.product.* side (apps that read device identity via getprop) — via SystemPropertiesOverride (Pine on
+        // android.os.SystemProperties.get). Shares the proven Pine mechanism. install() no-ops if Pine isn't up.
+        SystemPropertiesOverride.put("ro.product.model", p.model)
+        SystemPropertiesOverride.put("ro.product.manufacturer", p.manufacturer)
+        SystemPropertiesOverride.put("ro.product.brand", p.brand)
+        SystemPropertiesOverride.put("ro.product.device", p.device)
+        SystemPropertiesOverride.put("ro.product.name", p.product)
+        SystemPropertiesOverride.install()
         Log.i(TAG, "device profile spoof installed; seed=$seed -> $spoofedProfile (was $originalProfile)")
     }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6 — 2026-12-14
+- Device profile spoof now also covers the system-properties path: a reusable component (SystemPropertiesOverride) hooks `android.os.SystemProperties.get` so apps reading device identity via getprop (`ro.product.*`) also see the fake device. The screen shows a live `ro.product.model` read to confirm it. This component is shared infrastructure the other identity features (serial props, OAID, build props) will reuse.
+
 ## 0.5 — 2026-12-14
 - Second identity feature: **Device profile spoof** (from REA of App Cloner 4.0.10 BuildProps). The app now reports a fake device (manufacturer / brand / model / device / product, chosen from a few real devices) instead of the real hardware — so apps that fingerprint via android.os.Build see the spoofed device. The screen shows "Device now" (spoofed) vs "Device was" (real).
 

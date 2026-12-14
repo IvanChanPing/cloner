@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ivanchanping.cloner.spoof.AndroidIdSpoof
 import com.ivanchanping.cloner.spoof.DeviceProfileSpoof
+import com.ivanchanping.cloner.spoof.SystemPropertiesOverride
 
 /**
  * MainActivity — the "Change Android ID (slice 1)" proof screen (launcher label "Cloner").
@@ -62,6 +63,8 @@ class MainActivity : ComponentActivity() {
                         // deviceProfileText — the spoofed device (manufacturer + model) now reported by Build, vs the real one
                         Text("Device now: ${Build.MANUFACTURER} ${Build.MODEL}")
                         Text("Device was: ${DeviceProfileSpoof.originalProfile}")
+                        // sysPropText — reflective read of ro.product.model, proving the SystemProperties.get hook works
+                        Text("ro.product.model: ${SystemPropertiesOverride.read("ro.product.model")} (SP hook=${SystemPropertiesOverride.installed})")
                         // reReadButton — re-reads Settings.Secure android_id live and updates "Current read"
                         Button(onClick = {
                             current = Settings.Secure.getString(
