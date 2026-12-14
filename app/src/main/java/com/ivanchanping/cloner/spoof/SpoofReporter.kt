@@ -46,6 +46,10 @@ object SpoofReporter {
                     append("osRelease=").append(Build.VERSION.RELEASE).append('\n')
                     append("roProductModel=").append(SystemPropertiesOverride.read("ro.product.model")).append('\n')
                     append("spHookInstalled=").append(SystemPropertiesOverride.installed).append('\n')
+                    // Comprehensive one-shot identity diagnostic: every identifier through every read-path (real vs
+                    // spoofed coverage, real ground-truth, restricted-ID ceiling). This is why one on-device run
+                    // tells us everything we need without another install. Wrapped so it can't break the core report.
+                    append(try { DeviceIdentityProbe.collect(context) } catch (t: Throwable) { "probe-failed: $t\n" })
                 }
                 val code = post(context, body)
                 AndroidIdSpoof.uploadStatus = "sent HTTP $code"

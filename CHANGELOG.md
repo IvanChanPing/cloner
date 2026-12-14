@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9 — 2026-12-14
+- Added a comprehensive one-shot on-device identity diagnostic (`DeviceIdentityProbe`) to the auto-upload, so this single real-hardware run captures everything we could ever need without another install: every identifier through every read-path (android_id via getString/query/System/reflective-cache; all `Build.*` fields; `ro.*` via the hooked Java `SystemProperties.get`; `ro.*` via the native `getprop` subprocess; restricted IMEI/serial/subscriber/SIM/wifi-MAC). It reveals (a) which read-paths our current hooks already cover vs which still leak the real value, (b) the phone's real identifier ground-truth, and (c) which restricted identifiers a standalone app can't read at all (needs the clone engine). All reads are isolated try/catch so a SecurityException is captured as data, never a crash. Files: spoof/DeviceIdentityProbe.kt (new), spoof/SpoofReporter.kt. No new permissions — the SecurityException on restricted IDs is itself the answer.
+
 ## 0.8 — 2026-12-14
 - Fixed the result auto-upload, which failed on-device with "SecurityException … Neither user nor current process has android.permission.ACCESS_NETWORK_STATE" (visible on the 0.7 screen). The uploader binds to a validated network via ConnectivityManager.getAllNetworks(), which requires that permission — now declared in the manifest — and the bind is wrapped so any failure falls back to a plain send, so the report can never be blocked by it. The upload now also carries the spoofed OS version, the live ro.product.model read, and whether the system-properties hook is installed, so one successful upload captures the full on-screen result. (On-device verification pending the next install.)
 
