@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5 — 2026-12-14
+- Second identity feature: **Device profile spoof** (from REA of App Cloner 4.0.10 BuildProps). The app now reports a fake device (manufacturer / brand / model / device / product, chosen from a few real devices) instead of the real hardware — so apps that fingerprint via android.os.Build see the spoofed device. The screen shows "Device now" (spoofed) vs "Device was" (real).
+
 ## 0.4 — 2026-12-14
 - Change Android ID now also hides the spoof from apps that read the cached value path (poisons the in-process Settings.Secure value cache), on top of the primary intercept proven on-device. Wrapped so it can never break the working path.
 - The app now shows whether its result upload reached the server (so a phone test no longer needs a screenshot).

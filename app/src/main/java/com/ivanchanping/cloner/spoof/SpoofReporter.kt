@@ -41,6 +41,8 @@ object SpoofReporter {
                     append("spoofedExpected=").append(AndroidIdSpoof.spoofedAndroidId).append('\n')
                     append("liveRead=").append(live).append('\n')
                     append("SPOOF_ACTIVE=").append(active).append('\n')
+                    append("deviceOriginal=").append(DeviceProfileSpoof.originalProfile).append('\n')
+                    append("deviceSpoofed=").append(DeviceProfileSpoof.spoofedProfile).append('\n')
                 }
                 val code = post(context, body)
                 AndroidIdSpoof.uploadStatus = "sent HTTP $code"

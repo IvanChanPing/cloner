@@ -1,5 +1,6 @@
 package com.ivanchanping.cloner
 
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ivanchanping.cloner.spoof.AndroidIdSpoof
+import com.ivanchanping.cloner.spoof.DeviceProfileSpoof
 
 /**
  * MainActivity — the "Change Android ID (slice 1)" proof screen (launcher label "Cloner").
@@ -57,6 +59,9 @@ class MainActivity : ComponentActivity() {
                         Text(if (active) "SPOOF ACTIVE ✓" else "spoof NOT active")
                         // reportUploadText — shows whether the auto-upload to the box reached it (sent HTTP 200) or why it failed
                         Text("Report upload: ${AndroidIdSpoof.uploadStatus ?: "pending"}")
+                        // deviceProfileText — the spoofed device (manufacturer + model) now reported by Build, vs the real one
+                        Text("Device now: ${Build.MANUFACTURER} ${Build.MODEL}")
+                        Text("Device was: ${DeviceProfileSpoof.originalProfile}")
                         // reReadButton — re-reads Settings.Secure android_id live and updates "Current read"
                         Button(onClick = {
                             current = Settings.Secure.getString(
