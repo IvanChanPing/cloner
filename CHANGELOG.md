@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4 — 2026-12-14
+- Change Android ID now also hides the spoof from apps that read the cached value path (poisons the in-process Settings.Secure value cache), on top of the primary intercept proven on-device. Wrapped so it can never break the working path.
+- The app now shows whether its result upload reached the server (so a phone test no longer needs a screenshot).
+- CI: disabled the emulator test job — GitHub's free runners can't run this hook (ARM-only library + no ARM hardware acceleration); verification is on a real phone.
+
 ## 0.3 — 2026-12-14
 - Change Android ID now auto-reports its result (Pine loaded?, original vs spoofed vs live android_id, verdict) to a server I can read, so verifying on a phone just means opening the app once — no logs to send. Added the INTERNET permission for this.
 - CI: the on-emulator test can't prove the hook here (the hook library is ARM-only and free CI emulators can't run ARM accelerated), so this build is for a real phone; the app still builds and publishes a release each push.

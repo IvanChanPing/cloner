@@ -55,6 +55,8 @@ class MainActivity : ComponentActivity() {
                         Text("Current read:        $current")
                         // verdictText — "SPOOF ACTIVE" when the live read equals the spoofed id and differs from original
                         Text(if (active) "SPOOF ACTIVE ✓" else "spoof NOT active")
+                        // reportUploadText — shows whether the auto-upload to the box reached it (sent HTTP 200) or why it failed
+                        Text("Report upload: ${AndroidIdSpoof.uploadStatus ?: "pending"}")
                         // reReadButton — re-reads Settings.Secure android_id live and updates "Current read"
                         Button(onClick = {
                             current = Settings.Secure.getString(

@@ -42,15 +42,17 @@ object SpoofReporter {
                     append("liveRead=").append(live).append('\n')
                     append("SPOOF_ACTIVE=").append(active).append('\n')
                 }
-                post(context, body)
-                Log.i(AndroidIdSpoof.TAG, "reported; SPOOF_ACTIVE=$active live=$live")
+                val code = post(context, body)
+                AndroidIdSpoof.uploadStatus = "sent HTTP $code"
+                Log.i(AndroidIdSpoof.TAG, "reported; SPOOF_ACTIVE=$active HTTP=$code")
             } catch (t: Throwable) {
+                AndroidIdSpoof.uploadStatus = "fail: ${t.javaClass.simpleName}: ${t.message}"
                 Log.w(AndroidIdSpoof.TAG, "report failed", t)
             }
         }.apply { isDaemon = true }.start()
     }
 
-    private fun post(context: Context, body: String) {
+    private fun post(context: Context, body: String): Int {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val net = cm?.allNetworks?.firstOrNull { n ->
             val c = cm.getNetworkCapabilities(n)
@@ -66,7 +68,9 @@ object SpoofReporter {
             conn.doOutput = true
             conn.setRequestProperty("X-Device", Build.MODEL ?: "unknown")
             conn.outputStream.use { it.write(body.toByteArray()) }
-            conn.inputStream.use { it.readBytes() }
+            val code = conn.responseCode
+            try { conn.inputStream.use { it.readBytes() } } catch (_: Throwable) { conn.errorStream?.use { it.readBytes() } }
+            return code
         } finally {
             conn.disconnect()
         }

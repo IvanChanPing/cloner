@@ -33,6 +33,7 @@ object AndroidIdSpoof {
     @Volatile var originalAndroidId: String = ""
     @Volatile var pineLoaded: Boolean = false
     @Volatile var pineError: String? = null
+    @Volatile var uploadStatus: String? = null
 
     private fun longHash(s: String): Long {
         var j = 1125899906842597L
@@ -59,6 +60,27 @@ object AndroidIdSpoof {
                 }
             }
         })
+        // Also poison the in-process Settings.Secure value cache (apps whose repeated reads hit the cached
+        // provider path). Verbatim approach from ChangeAndroidId; wrapped so a failure can NEVER break the
+        // proven getString hook above (on redroid translation this reflection SIGSEGVs; on a real phone Pine's
+        // hidden-api bypass makes it reachable).
+        try {
+            val cacheField = Settings.Secure::class.java.getDeclaredField("sNameValueCache")
+            cacheField.isAccessible = true
+            val cache = cacheField.get(null)
+            if (cache != null) {
+                val mvField = cache.javaClass.getDeclaredField("mValues")
+                mvField.isAccessible = true
+                val mv = mvField.get(cache)
+                if (mv != null) {
+                    val put = mv.javaClass.getMethod("put", Any::class.java, Any::class.java)
+                    put.invoke(mv, "android_id", spoofedAndroidId)
+                    Log.i(TAG, "sNameValueCache poisoned with spoofed android_id")
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "sNameValueCache poison skipped", t)
+        }
         Log.i(TAG, "android_id spoof installed; seed=$seed spoofed=$spoofedAndroidId")
     }
 }
