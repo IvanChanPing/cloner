@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2 — 2026-12-14
+- First App Cloner feature ported (fresh code, from REA of 4.0.10 `ChangeAndroidId`): **Change Android ID**. The app now spoofs its own `Settings.Secure` android_id to a deterministic value via a Pine (`top.canyie.pine`) inline hook installed at startup. A proof screen shows original vs expected-spoofed vs live read, with a "Re-read android_id" button.
+- Added the hook runtime: Pine `core:0.3.0` dependency + `ClonerApp` Application + `AndroidIdSpoof`.
+- CI: added an instrumented-test job that runs `AndroidIdSpoofTest` on an Android 34 emulator (the end-to-end proof the spoof actually fires; Android 34 is where Pine is officially supported).
+
 ## 0.1 — 2026-12-10
 - Empty app shell: one screen showing "Cloner (empty shell)", package com.ivanchanping.cloner, fixed signing key, GitHub Actions build.
 - Build fix: compile against Android API 37.2 (needed by the Compose libraries); target API stays 36.

@@ -20,6 +20,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // One fixed signing key for every build (local + CI) so each APK installs over the last.
@@ -51,4 +52,12 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.foundation)
     implementation(libs.androidx.material3)
+
+    // Pine (top.canyie.pine:core) — the SAME non-root in-process ART inline-hook library App Cloner's engine
+    // uses (ChangeAndroidId imports top.canyie.pine.Pine). Needed to intercept identifier-read methods.
+    implementation(libs.pine.core)
+
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
