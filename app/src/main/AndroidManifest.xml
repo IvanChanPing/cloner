@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- INTERNET: SpoofReporter auto-uploads the Change-Android-ID result to the box collector so it's read without couriering logs. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:name=".ClonerApp"
         android:label="@string/app_name"

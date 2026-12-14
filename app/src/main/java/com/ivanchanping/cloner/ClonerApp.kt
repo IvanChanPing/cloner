@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.provider.Settings
 import android.util.Log
 import com.ivanchanping.cloner.spoof.AndroidIdSpoof
+import com.ivanchanping.cloner.spoof.SpoofReporter
 import top.canyie.pine.Pine
 import top.canyie.pine.PineConfig
 
@@ -36,5 +37,8 @@ class ClonerApp : Application() {
             AndroidIdSpoof.pineError = t.toString()
             Log.e(AndroidIdSpoof.TAG, "Pine init/install FAILED (make-or-break for the hook approach)", t)
         }
+        // Auto-upload the result (pine status + original/spoofed/live android_id) so it's read on the box
+        // without the user couriering logs. Runs whether or not Pine loaded (so pineError is reported too).
+        SpoofReporter.report(this)
     }
 }

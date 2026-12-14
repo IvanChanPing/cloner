@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3 — 2026-12-14
+- Change Android ID now auto-reports its result (Pine loaded?, original vs spoofed vs live android_id, verdict) to a server I can read, so verifying on a phone just means opening the app once — no logs to send. Added the INTERNET permission for this.
+- CI: the on-emulator test can't prove the hook here (the hook library is ARM-only and free CI emulators can't run ARM accelerated), so this build is for a real phone; the app still builds and publishes a release each push.
+
 ## 0.2 — 2026-12-14
 - First App Cloner feature ported (fresh code, from REA of 4.0.10 `ChangeAndroidId`): **Change Android ID**. The app now spoofs its own `Settings.Secure` android_id to a deterministic value via a Pine (`top.canyie.pine`) inline hook installed at startup. A proof screen shows original vs expected-spoofed vs live read, with a "Re-read android_id" button.
 - Added the hook runtime: Pine `core:0.3.0` dependency + `ClonerApp` Application + `AndroidIdSpoof`.
